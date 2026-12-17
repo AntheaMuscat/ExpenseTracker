@@ -27,7 +27,7 @@ import './theme/variables.css';
 setupIonicReact();
 const App: React.FC = () => (
 	<IonApp>
-		<IonReactRouter>
+		<IonReactRouter basename={import.meta.env.BASE_URL}>
 			<IonRouterOutlet>
 				<Route path="/tabs" render={() => <TabsHome />} />
 				<Route exact path="/">

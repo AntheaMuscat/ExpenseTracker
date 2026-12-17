@@ -5,9 +5,12 @@ import React, { useState } from 'react';
 
 const Preferences: React.FC = () => {
 
-  const [name, setName] = useState<string[]>(() => {
+  const [name, setName] = useState<string>(() => {
     const storedTitle = localStorage.getItem("name");
-    return storedTitle ? JSON.parse(storedTitle) : [""];
+    if (!storedTitle) return "";
+    const parsed = JSON.parse(storedTitle);
+    // older versions stored the name as [""]
+    return Array.isArray(parsed) ? parsed[0] ?? "" : parsed;
 });
   const [toggleState, setToggleState] = useState(() => {
     const storedToggleState = localStorage.getItem("themeToggle");
