@@ -24,7 +24,7 @@ const TabsHome: React.FC = () => {
       <IonTabBar slot="bottom">
         <IonTabButton tab="settings" href="/tabs/expenses">
           <IonIcon icon={card}></IonIcon>
-          <IonLabel>Expanses</IonLabel>
+          <IonLabel>Expenses</IonLabel>
         </IonTabButton>
         <IonTabButton tab="home" href="/tabs/preferences">
           <IonIcon icon={settings}></IonIcon>

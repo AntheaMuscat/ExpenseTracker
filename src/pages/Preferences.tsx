@@ -1,70 +1,114 @@
-import { IonContent,IonList, IonItem, IonInput, IonHeader, IonPage, IonTitle,IonLabel, IonToolbar, IonToggle, InputCustomEvent, IonFooter } from '@ionic/react';
-import ExploreContainer from '../components/ExploreContainer';
-import './Home.css';
+import {
+  IonAlert,
+  IonButton,
+  IonContent,
+  IonHeader,
+  IonInput,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonListHeader,
+  IonNote,
+  IonPage,
+  IonTitle,
+  IonToggle,
+  IonToolbar,
+  InputCustomEvent,
+} from '@ionic/react';
 import React, { useState } from 'react';
+import { announcePreferencesChange, readName, usePreferences } from '../theme/usePreferences';
+import './Home.css';
 
 const Preferences: React.FC = () => {
+  const { themeColor } = usePreferences();
+  const [name, setName] = useState<string>(readName);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const isPurple = themeColor === 'tertiary';
 
-  const [name, setName] = useState<string>(() => {
-    const storedTitle = localStorage.getItem("name");
-    if (!storedTitle) return "";
-    const parsed = JSON.parse(storedTitle);
-    // older versions stored the name as [""]
-    return Array.isArray(parsed) ? parsed[0] ?? "" : parsed;
-});
-  const [toggleState, setToggleState] = useState(() => {
-    const storedToggleState = localStorage.getItem("themeToggle");
-    return storedToggleState ? JSON.parse(storedToggleState) : true;
-  });
-
-  const[color, setColor] = useState(() =>{
-    const storedColor = localStorage.getItem('themeColor');
-    return storedColor ? JSON.parse(storedColor) : 'tertiary';
-  });
-const handleChange = (event: InputCustomEvent) => {
-    const newName = event.detail.value!;
+  const handleNameChange = (event: InputCustomEvent) => {
+    const newName = event.detail.value ?? '';
     setName(newName);
-    localStorage.setItem("name", JSON.stringify(newName));
-};
+    localStorage.setItem('name', JSON.stringify(newName));
+    announcePreferencesChange();
+  };
 
-const changeColor = () => {
-  let newToggleState;
-  let newColor;
-  
-  if (toggleState == true) {
-    newToggleState = false;
-    newColor = 'medium';
-  } else {
-    newToggleState = true;
-    newColor = 'tertiary';
-  }
+  const toggleTheme = () => {
+    const nextPurple = !isPurple;
+    localStorage.setItem('themeToggle', JSON.stringify(nextPurple));
+    localStorage.setItem('themeColor', JSON.stringify(nextPurple ? 'tertiary' : 'medium'));
+    announcePreferencesChange();
+  };
 
-  setToggleState(newToggleState);
-  setColor(newColor);
-  localStorage.setItem('themeToggle', JSON.stringify(newToggleState));
-  localStorage.setItem('themeColor', JSON.stringify(newColor));
-};
+  const clearExpenses = () => {
+    localStorage.setItem('expansesArray', JSON.stringify([]));
+    // reload so every page starts from the empty list
+    window.location.reload();
+  };
+
   return (
-    
     <IonPage>
       <IonHeader>
-        <IonToolbar color={color}>
+        <IonToolbar color={themeColor}>
           <IonTitle>Preferences</IonTitle>
         </IonToolbar>
       </IonHeader>
       <IonContent fullscreen>
-      <IonList>
-                    <IonItem>
-                        <IonInput label='Registered to: ' value={name} labelPlacement='floating' onIonInput={handleChange}></IonInput>
-                    </IonItem>
-    </IonList>
-    <div className='ion-padding'>
-    <IonLabel>Color Theme:</IonLabel>
-    <IonToggle id='toggle' checked={toggleState} onIonChange={changeColor} className='ion-float-right ion-padding-end'></IonToggle>
-    </div>
-    
+        <IonList inset>
+          <IonListHeader>
+            <IonLabel>You</IonLabel>
+          </IonListHeader>
+          <IonItem>
+            <IonInput
+              label="Your name"
+              labelPlacement="stacked"
+              placeholder="Shown under your expenses"
+              value={name}
+              onIonInput={handleNameChange}
+            />
+          </IonItem>
+        </IonList>
+
+        <IonList inset>
+          <IonListHeader>
+            <IonLabel>Appearance</IonLabel>
+          </IonListHeader>
+          <IonItem>
+            <IonToggle checked={isPurple} onIonChange={toggleTheme}>
+              <IonLabel>
+                Purple theme
+                <IonNote color="medium" className="pref-note">
+                  {isPurple ? 'On' : 'Off: using grey'}
+                </IonNote>
+              </IonLabel>
+            </IonToggle>
+          </IonItem>
+        </IonList>
+
+        <IonList inset>
+          <IonListHeader>
+            <IonLabel>Data</IonLabel>
+          </IonListHeader>
+          <IonItem lines="none">
+            <IonLabel className="ion-text-wrap">
+              <p>Expenses are saved on this device only.</p>
+            </IonLabel>
+          </IonItem>
+          <IonButton expand="block" color="danger" fill="outline" className="ion-margin" onClick={() => setConfirmClear(true)}>
+            Clear all expenses
+          </IonButton>
+        </IonList>
+
+        <IonAlert
+          isOpen={confirmClear}
+          onDidDismiss={() => setConfirmClear(false)}
+          header="Clear all expenses?"
+          message="This deletes every expense on this device. It can't be undone."
+          buttons={[
+            { text: 'Cancel', role: 'cancel' },
+            { text: 'Clear all', role: 'destructive', handler: clearExpenses },
+          ]}
+        />
       </IonContent>
-      <IonFooter></IonFooter>
     </IonPage>
   );
 };
